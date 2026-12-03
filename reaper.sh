@@ -14,13 +14,37 @@ main() {
   while kill -0 "$app_pid" 2>/dev/null; do sleep 3; done
   sleep 1
 
-  pids=$(leftover_pids "$app_pid" | grep -vx -e "$$" -e "$app_pid")
+  pids=$(leftover_pids "$app_pid" | grep -vx -e "$$" -e "$app_pid" | killable)
   [ -n "$pids" ] || exit 0
 
+  for pid in $pids; do
+    log "TERM $pid $(ps -o command= -p "$pid")"
+  done
   kill -TERM $pids 2>/dev/null
   sleep 5
-  kill -KILL $pids 2>/dev/null
+
+  for pid in $pids; do
+    kill -0 "$pid" 2>/dev/null || continue
+    log "KILL $pid $(ps -o command= -p "$pid")"
+    kill -KILL "$pid" 2>/dev/null
+  done
   exit 0
+}
+
+# Keeps only our own, non-system processes. Killing system XPC services that macOS
+# attributes to the app (e.g. SetStoreUpdateService) can hang the whole UI.
+killable() {
+  while read -r pid; do
+    [ "$(ps -o uid= -p "$pid" | tr -d ' ')" = "$(id -u)" ] || continue
+    case "$(ps -o comm= -p "$pid")" in
+      /System/*|/usr/*|/bin/*|/sbin/*|/Library/Apple/*|*.xpc/*) log "skip $pid $(ps -o comm= -p "$pid")" ;;
+      ?*) echo "$pid" ;;
+    esac
+  done
+}
+
+log() {
+  echo "$(date '+%F %T') $*" >> "$HOME/Library/Logs/reaper.log"
 }
 
 # Walks up the process tree to the topmost process inside the same .app bundle.
