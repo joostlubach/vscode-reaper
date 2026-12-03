@@ -11,8 +11,8 @@ main() {
   mkdir "$lock" 2>/dev/null || exit 0
   trap 'rmdir "$lock"' EXIT
 
-  while kill -0 "$app_pid" 2>/dev/null; do sleep 3; done
-  sleep 1
+  while kill -0 "$app_pid" 2>/dev/null; do sleep 1; done
+  sleep 0.5
 
   pids=$(leftover_pids "$app_pid" | grep -vx -e "$$" -e "$app_pid" | killable)
   [ -n "$pids" ] || exit 0
@@ -21,7 +21,10 @@ main() {
     log "TERM $pid $(ps -o command= -p "$pid")"
   done
   kill -TERM $pids 2>/dev/null
-  sleep 5
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    any_alive $pids || break
+    sleep 0.5
+  done
 
   for pid in $pids; do
     kill -0 "$pid" 2>/dev/null || continue
@@ -41,6 +44,13 @@ killable() {
       ?*) echo "$pid" ;;
     esac
   done
+}
+
+any_alive() {
+  for pid in "$@"; do
+    kill -0 "$pid" 2>/dev/null && return 0
+  done
+  return 1
 }
 
 log() {
