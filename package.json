@@ -19,7 +19,7 @@
     "build": "tsc -p ./",
     "package": "tsc -p ./ && vsce package",
     "install-local": "yarn package && code --install-extension reaper-0.1.0.vsix --force",
-    "publish": "tsc -p ./ && vsce publish --target darwin-arm64 darwin-x64"
+    "release": "tsc -p ./ && vsce publish --target darwin-arm64 darwin-x64"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
