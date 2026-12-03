@@ -17,9 +17,9 @@
   "main": "./out/extension.js",
   "scripts": {
     "build": "tsc -p ./",
-    "package": "tsc -p ./ && vsce package",
     "install-local": "yarn package && code --install-extension reaper-0.1.0.vsix --force",
-    "release": "tsc -p ./ && vsce publish --target darwin-arm64 darwin-x64"
+    "release": "npm version patch && git push --follow-tags",
+    "package": "tsc -p ./ && vsce package"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
