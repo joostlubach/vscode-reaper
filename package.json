@@ -1,0 +1,34 @@
+{
+  "name": "reaper",
+  "displayName": "Reaper",
+  "description": "Stops leftover processes (like detached daemons) when VS Code quits, so it doesn't linger as 'Running in Background' on macOS.",
+  "version": "0.1.0",
+  "publisher": "joostlubach",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "build": "tsc -p ./",
+    "package": "tsc -p ./ && vsce package",
+    "install-local": "yarn package && code --install-extension reaper-0.1.0.vsix --force",
+    "publish": "tsc -p ./ && vsce publish --target darwin-arm64 darwin-x64"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joostlubach/vscode-reaper.git"
+  }
+}
